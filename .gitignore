@@ -1,0 +1,5 @@
+.venv/
+__pycache__/
+.pytest_cache/
+# The lake and raw landing zone hold your own play data: never commit them.
+data/

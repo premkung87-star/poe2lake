@@ -1,0 +1,11 @@
+2026/12/12 20:00:01 1000 a1b2c3 [INFO Client 4242] [ENGINE] Init
+2026/12/12 20:00:05 5000 a1b2c3 [INFO Client 4242] Connecting to instance server at 1.2.3.4:6112
+2026/12/12 20:00:07 7000 a1b2c3 [DEBUG Client 4242] Generating level 1 area "G1_1" with seed 12345
+2026/12/12 20:00:09 9000 a1b2c3 [INFO Client 4242] : You have entered The Riverbank.
+2026/12/12 20:05:00 300000 a1b2c3 [INFO Client 4242] : NewbieExile (Warrior) is now level 2
+2026/12/12 20:06:00 360000 a1b2c3 [INFO Client 4242] #TradeBro: You have entered The Riverbank.
+2026/12/12 20:07:00 420000 a1b2c3 [INFO Client 4242] @From Someone: NewbieExile has been slain.
+2026/12/12 20:08:00 480000 a1b2c3 [INFO Client 4242] : NewbieExile has been slain.
+2026/12/12 20:09:00 540000 a1b2c3 [DEBUG Client 4242] Generating level 2 area "G1_town" with seed 1
+2026/12/12 20:09:02 542000 a1b2c3 [INFO Client 4242] : You have entered Clearfell Encampment.
+2026/12/12 20:30:00 1800000 a1b2c3 [INFO Client 4242] : NewbieExile (Blood Mage) is now level 3

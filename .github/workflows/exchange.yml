@@ -1,0 +1,33 @@
+# Publishes the hourly PoE2 Currency Exchange snapshots to a Hugging Face dataset.
+# The dataset is the only state, so every run starts on a clean runner.
+#
+# Setup (repository Settings > Secrets and variables > Actions):
+#   secret   HF_TOKEN         a Hugging Face token with write access
+#   variable HF_DATASET_REPO  for example your-name/poe2-currency-exchange
+name: exchange
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"   # every 6 hours, off the hour; past hours never change, so lateness loses nothing
+  workflow_dispatch:
+
+concurrency:
+  group: exchange
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run pytest -q
+      - run: uv run poe2lake --data-dir "$RUNNER_TEMP/lake" publish --repo "$HF_DATASET_REPO"
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_DATASET_REPO: ${{ vars.HF_DATASET_REPO }}
