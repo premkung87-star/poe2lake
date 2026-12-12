@@ -14,6 +14,7 @@ Status: `open`, `answerable` (the lake has the data, no view yet), `answered`.
 | 2026-12-12 | How many hours have I played this week? | simulated new player | `core.play_session` | answered |
 | 2026-12-12 | What is a Divine Orb worth in Exalted Orbs right now, and is it rising? | simulated new player | `core.exchange_rate` | answered |
 | 2026-12-12 | Which currency should I sell now and which should I hold? | simulated new player | exchange time series + a forecast | open |
+| 2026-12-12 | As a brand-new player, which build should I play this league? | real player | build or ladder popularity by class/ascendancy/skill from a legal public source (none in the lake yet; poe.ninja builds returned 403) | open |
 
 Rows marked *simulated new player* were written by Claude imagining a first
 league. Rows from real play replace them over time.

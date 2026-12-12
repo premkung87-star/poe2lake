@@ -10,6 +10,10 @@ WITH typed AS (
         CASE
             WHEN regexp_matches(message, '^Generating level \d+ area "[^"]+" with seed \d+') THEN 'area_generated'
             WHEN regexp_matches(message, '^: You have entered .+\.$')                         THEN 'zone_entered'
+            -- The 1.0 client logs zone changes this way instead. (null) and
+            -- (unknown) are loading and login screens; "Act N" is the world map.
+            WHEN regexp_matches(message, '^\[SCENE\] Set Source \[[^(\]][^\]]*\]$')
+             AND NOT regexp_matches(message, '^\[SCENE\] Set Source \[Act \d+\]$')          THEN 'zone_entered'
             WHEN regexp_matches(message, '^: \S+ \([^)]+\) is now level \d+$')               THEN 'level_up'
             WHEN regexp_matches(message, '^: \S+ has been slain\.$')                          THEN 'death'
             WHEN regexp_matches(message, '^Connecting to instance server at ')                THEN 'instance_connect'
@@ -20,7 +24,9 @@ WITH typed AS (
 SELECT
     source_id, byte_offset, logged_at, pid, event_type,
     CASE event_type
-        WHEN 'zone_entered' THEN regexp_extract(message, '^: You have entered (.+)\.$', 1)
+        WHEN 'zone_entered' THEN coalesce(
+            nullif(regexp_extract(message, '^: You have entered (.+)\.$', 1), ''),
+            regexp_extract(message, '^\[SCENE\] Set Source \[(.+)\]$', 1))
     END AS zone_name,
     CASE event_type
         WHEN 'area_generated' THEN regexp_extract(message, 'area "([^"]+)"', 1)

@@ -72,3 +72,19 @@ def test_a_replaced_log_is_a_new_source(con, log):
 def test_one_session_per_game_launch(con, log):
     clientlog.ingest(con, log)
     assert con.execute("SELECT pid, minutes, log_lines FROM core.play_session").fetchall() == [(4242, 30.0, 11)]
+
+
+def test_zone_entered_from_scene_source_lines_of_the_1_0_client(con, tmp_path):
+    """The 1.0 client logs zone changes as [SCENE] Set Source lines, not "You have entered"."""
+    path = tmp_path / "Client.txt"
+    path.write_text(
+        "2026/12/12 17:28:55 1 ff [INFO Client 77] [SCENE] Set Source [(null)]\n"
+        "2026/12/12 17:28:55 2 ff [INFO Client 77] [SCENE] Set Source [Clearfell]\n"
+        "2026/12/12 17:28:58 3 ff [INFO Client 77] [SCENE] Set Source [(unknown)]\n"
+        "2026/12/12 17:29:05 4 ff [INFO Client 77] [SCENE] Set Source [Act 1]\n"
+        "2026/12/12 17:29:09 5 ff [INFO Client 77] #Troll: [SCENE] Set Source [Fake Zone]\n"
+    )
+    clientlog.ingest(con, path)
+    assert con.execute(
+        "SELECT zone_name FROM core.client_event WHERE event_type = 'zone_entered'"
+    ).fetchall() == [("Clearfell",)]
