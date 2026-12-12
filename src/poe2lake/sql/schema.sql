@@ -59,3 +59,15 @@ CREATE TABLE IF NOT EXISTS ops.log_cursor (
     bytes_read  BIGINT      NOT NULL,
     updated_at  TIMESTAMPTZ NOT NULL
 );
+
+-- How each game process ended, from launchd in the macOS unified log.
+-- signal is NULL for a normal exit; exit_code is NULL for a signal.
+CREATE TABLE IF NOT EXISTS raw.game_exit (
+    pid         INTEGER   NOT NULL,
+    exited_at   TIMESTAMP NOT NULL,  -- local wall clock, like raw.client_log_line
+    signal      VARCHAR,             -- SIGSEGV, SIGABRT, ...
+    exit_code   INTEGER,
+    sent_by     VARCHAR,
+    ran_for_ms  BIGINT,
+    PRIMARY KEY (pid, exited_at)
+);

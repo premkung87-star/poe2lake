@@ -21,7 +21,9 @@ GGG's [Terms of Use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-
 ban any tool that interacts with the game client. This project:
 
 - **only reads** `Client.txt`, a file the game has already written. It never reads
-  game memory, inspects network traffic, or sends input to the game.
+  game memory, inspects network traffic, or sends input to the game. On macOS
+  it also reads launchd's exit records for the game from the system log
+  (`log show`), to tell a crash from a normal quit.
 - **only calls** the public Currency Exchange endpoint, once per hour of data,
   with a pause between requests. It does not scrape the trade site.
 - never asks for or stores a `POESESSID` or any account credential.
@@ -58,12 +60,17 @@ Requires [uv](https://docs.astral.sh/uv/).
 ```bash
 uv sync
 uv run poe2lake exchange          # backfill market hours since league start
-uv run poe2lake log               # load new lines from Client.txt
+uv run poe2lake log               # load new lines from Client.txt, and game exits on macOS
 uv run poe2lake status            # what the lake holds
 ```
 
 `poe2lake log` looks for `Client.txt` in the usual places. If it can't find it,
-pass `--path` or set `POE2_CLIENT_LOG`.
+pass `--path` or set `POE2_CLIENT_LOG`. The standalone macOS client writes it to
+`~/Library/Application Support/Path of Exile 2/Cache/Logs/Client.txt`.
+
+`core.play_session` has one row per game launch. `crashed` is true when the
+process ended on a signal (`exit_signal`, for example `SIGSEGV`). macOS keeps
+these exit records for a few days only, so run `poe2lake log` after you play.
 
 Query the lake:
 
@@ -102,8 +109,6 @@ re-runs are idempotent, and that a half-written line waits for the next run.
 
 ## Known unknowns
 
-- The native macOS client shipped on 2026-12-11. Where it writes `Client.txt`
-  isn't documented yet. Confirm it after first launch.
 - The Currency Exchange API doesn't say whether snapshot `<hour>` covers the hour
   that starts or ends at that timestamp. The raw table keeps the key as given.
 - Item names are internal paths (for example `CurrencyModValues` is the Divine

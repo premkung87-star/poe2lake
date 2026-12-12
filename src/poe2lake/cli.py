@@ -5,7 +5,7 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
-from poe2lake import clientlog, exchange, publish
+from poe2lake import clientlog, exchange, gameexit, publish
 from poe2lake.db import DEFAULT_DATA_DIR, connect
 
 # Conquerors of Wraeclast (PoE2 1.0) launched on 2026-12-11. Start the day before.
@@ -28,7 +28,10 @@ def _cmd_log(args) -> int:
         return 1
     with connect(args.db) as con:
         n = clientlog.ingest(con, path)
-    print(f"log: loaded {n} new line(s) from {path}")
+        print(f"log: loaded {n} new line(s) from {path}")
+        if Path(gameexit.LOG_BINARY).exists() and (since := gameexit.default_since(con)):
+            n = gameexit.ingest(con, gameexit.read_records(since))
+            print(f"log: loaded {n} new game exit(s) from the macOS unified log")
     return 0
 
 
@@ -51,6 +54,9 @@ def _cmd_status(args) -> int:
         for event_type, n in con.execute(
             "SELECT event_type, count(*) FROM core.client_event GROUP BY 1 ORDER BY 2 DESC").fetchall():
             print(f"  {event_type}: {n}")
+        sessions, crashes = con.execute(
+            "SELECT count(*), count(*) FILTER (crashed) FROM core.play_session").fetchone()
+        print(f"play sessions: {sessions}, crashed: {crashes}")
     return 0
 
 

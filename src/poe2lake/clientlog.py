@@ -18,13 +18,13 @@ PREFIX = re.compile(
 )
 CHUNK_BYTES = 8 * 1024 * 1024
 
-# Where Client.txt may live. The native macOS PoE2 client shipped on 2026-12-11
-# and its log path is not yet documented; these are guesses from PoE1 and the
-# Steam layout. Set POE2_CLIENT_LOG to override.
+# Where Client.txt may live. The standalone macOS 1.0 client writes the first
+# one (confirmed 2026-12-12); the rest are guesses from PoE1 and the Steam
+# layout. Set POE2_CLIENT_LOG to override.
 CANDIDATE_PATHS = [
+    "~/Library/Application Support/Path of Exile 2/Cache/Logs/Client.txt",
     "~/Library/Caches/com.GGG.PathOfExile2/Logs/Client.txt",
     "~/Library/Application Support/Path of Exile 2/logs/Client.txt",
-    "~/Library/Application Support/Path of Exile 2/Cache/Logs/Client.txt",
     "/Volumes/*/SteamLibrary/steamapps/common/Path of Exile 2/logs/Client.txt",
     "~/Library/Application Support/Steam/steamapps/common/Path of Exile 2/logs/Client.txt",
 ]

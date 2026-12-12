@@ -48,18 +48,34 @@ SELECT
 FROM typed
 WHERE event_type IS NOT NULL;
 
--- One row per game launch (client process).
+-- One row per game launch (client process), with how it ended: the first
+-- exit of that pid at or after the last log line. An exit more than 15
+-- minutes later belongs to a later process that reused the pid. crashed is
+-- NULL until the exit has been ingested.
 CREATE OR REPLACE VIEW core.play_session AS
+WITH session AS (
+    SELECT
+        source_id,
+        pid,
+        min(logged_at)                                          AS started_at,
+        max(logged_at)                                          AS ended_at,
+        round(date_diff('second', min(logged_at), max(logged_at)) / 60.0, 1) AS minutes,
+        count(*)                                                AS log_lines
+    FROM raw.client_log_line
+    WHERE pid IS NOT NULL
+    GROUP BY source_id, pid
+), matched AS (
+    SELECT s.*, e.exited_at, e.signal, e.exit_code
+    FROM session s
+    ASOF LEFT JOIN raw.game_exit e ON s.pid = e.pid AND e.exited_at >= s.ended_at
+)
 SELECT
-    source_id,
-    pid,
-    min(logged_at)                                          AS started_at,
-    max(logged_at)                                          AS ended_at,
-    round(date_diff('second', min(logged_at), max(logged_at)) / 60.0, 1) AS minutes,
-    count(*)                                                AS log_lines
-FROM raw.client_log_line
-WHERE pid IS NOT NULL
-GROUP BY source_id, pid;
+    source_id, pid, started_at, ended_at, minutes, log_lines,
+    CASE WHEN exited_at <= ended_at + INTERVAL 15 MINUTE THEN exited_at END  AS exited_at,
+    CASE WHEN exited_at <= ended_at + INTERVAL 15 MINUTE THEN signal END     AS exit_signal,
+    CASE WHEN exited_at <= ended_at + INTERVAL 15 MINUTE THEN exit_code END  AS exit_code,
+    CASE WHEN exited_at <= ended_at + INTERVAL 15 MINUTE THEN signal IS NOT NULL END AS crashed
+FROM matched;
 
 -- Exchange markets with a readable short name and the exchange rate as
 -- quote items per one base item: from the lowest and highest ratio the
